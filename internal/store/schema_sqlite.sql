@@ -1,0 +1,68 @@
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  username TEXT NOT NULL UNIQUE,
+  email TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  role TEXT NOT NULL CHECK (role IN ('admin','customer')),
+  status TEXT NOT NULL DEFAULT 'active',
+  verify_status INTEGER NOT NULL DEFAULT 0,
+  verify_name TEXT NOT NULL DEFAULT '',
+  verify_idcard TEXT NOT NULL DEFAULT '',
+  certify_id TEXT NOT NULL DEFAULT '',
+  certify_deadline TIMESTAMP,
+  verify_updated_at TIMESTAMP,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS sessions (
+  jti TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at TIMESTAMP NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS upstream_config (
+  id INTEGER PRIMARY KEY CHECK (id=1),
+  base_url TEXT NOT NULL,
+  account TEXT NOT NULL DEFAULT '',
+  secret_key TEXT NOT NULL DEFAULT '',
+  insecure_tls BOOLEAN NOT NULL DEFAULT false,
+  jwt TEXT NOT NULL DEFAULT '',
+  jwt_expire_at TIMESTAMP,
+  renew_qr_path TEXT NOT NULL DEFAULT '',
+  support_qr_path TEXT NOT NULL DEFAULT '',
+  support_qr_enabled BOOLEAN NOT NULL DEFAULT false,
+  site_name TEXT NOT NULL DEFAULT 'MiniIDC',
+  icon_path TEXT NOT NULL DEFAULT '',
+  default_template TEXT NOT NULL DEFAULT 'default',
+  verify_enabled BOOLEAN NOT NULL DEFAULT false,
+  verify_grace_hours INTEGER NOT NULL DEFAULT 24,
+  verify_app_id TEXT NOT NULL DEFAULT '',
+  verify_app_key TEXT NOT NULL DEFAULT '',
+  announcement TEXT NOT NULL DEFAULT '',
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS hosts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  jdidc_host_id INTEGER NOT NULL UNIQUE,
+  customer_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  domain TEXT NOT NULL DEFAULT '', product_name TEXT NOT NULL DEFAULT '',
+  ip TEXT NOT NULL DEFAULT '', assigned_ips TEXT NOT NULL DEFAULT '[]',
+  os TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT '',
+  next_due INTEGER NOT NULL DEFAULT 0, reg_date INTEGER NOT NULL DEFAULT 0,
+  username TEXT NOT NULL DEFAULT '', password TEXT NOT NULL DEFAULT '', port INTEGER NOT NULL DEFAULT 22,
+  billing_cycle TEXT NOT NULL DEFAULT '', billing_cycle_label TEXT NOT NULL DEFAULT '', amount TEXT NOT NULL DEFAULT '',
+  cost_amount REAL NOT NULL DEFAULT 0, display_amount REAL,
+  module_buttons TEXT NOT NULL DEFAULT '[]', remark TEXT NOT NULL DEFAULT '',
+  verify_required BOOLEAN NOT NULL DEFAULT false,
+  last_synced_at TIMESTAMP, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS sync_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, jdidc_host_id INTEGER, action TEXT NOT NULL,
+  params TEXT NOT NULL DEFAULT '{}', result TEXT NOT NULL DEFAULT '', status INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS operation_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, admin_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  action TEXT NOT NULL, detail TEXT NOT NULL DEFAULT '{}', created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS hosts_customer_idx ON hosts(customer_id);
+CREATE INDEX IF NOT EXISTS hosts_due_idx ON hosts(next_due);

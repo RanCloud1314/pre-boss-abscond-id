@@ -1,0 +1,13 @@
+miniidc
+miniidc.exe
+.env
+
+# 运行时配置与数据（含密钥，禁止提交）
+miniidc.yaml
+data/
+*.db
+uploads/
+# 编译产物走 GitHub Releases，不进仓库
+dist/*.tar.gz
+dist/*.tar
+dist/miniidc-linux-amd64.tar.gz

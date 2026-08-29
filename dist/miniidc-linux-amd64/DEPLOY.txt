@@ -1,0 +1,22 @@
+MiniIDC Linux deploy
+
+Update an existing installation:
+
+1. Stop the old MiniIDC process.
+2. Back up data/miniidc.db before updating.
+3. Replace only the miniidc executable. Keep the existing miniidc.yaml, data/ directory and uploads.
+4. Make executable: chmod +x ./miniidc
+5. Start: ./miniidc
+
+The program only adds missing database columns on startup. It does not delete existing users, hosts, prices or logs.
+
+New installation:
+
+1. Upload this directory to the Linux server.
+2. Make executable: chmod +x ./miniidc
+3. First run only: ./miniidc config
+4. Edit miniidc.yaml: set addr, env, jwt_secret, database, upstream, admin_path.
+5. Reset admin password: ./miniidc admin [PWD]
+6. Start: ./miniidc
+
+Do not copy local Windows miniidc.yaml or data/miniidc.db to production unless you intentionally want that data.

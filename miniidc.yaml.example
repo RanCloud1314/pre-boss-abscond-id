@@ -1,0 +1,13 @@
+env: development
+addr: ":8080"
+admin_path: "admin"
+# 生产环境必须改成强随机值，否则程序拒绝启动。可用 ./miniidc config 自动生成。
+jwt_secret: "change-me-in-production"
+database:
+  driver: sqlite
+  dsn: "data/miniidc.db"
+upstream:
+  base_url: "https://cloud.jdidc.cn"
+  account: ""
+  secret: ""
+  insecure_tls: false
