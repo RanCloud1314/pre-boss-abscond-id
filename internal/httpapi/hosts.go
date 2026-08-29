@@ -12,13 +12,13 @@ import (
 	"time"
 )
 
-const hostColumns = `h.id,h.jdidc_host_id,h.customer_id,coalesce(u.username,''),h.domain,h.product_name,h.ip,h.assigned_ips,h.os,h.status,h.next_due,h.reg_date,h.username,h.password,h.port,h.billing_cycle,h.billing_cycle_label,h.amount,h.cost_amount,h.display_amount,h.module_buttons,h.remark,h.verify_required,h.last_synced_at,h.created_at`
+const hostColumns = `h.id,h.idcsmart_host_id,h.customer_id,coalesce(u.username,''),h.domain,h.product_name,h.ip,h.assigned_ips,h.os,h.status,h.next_due,h.reg_date,h.username,h.password,h.port,h.billing_cycle,h.billing_cycle_label,h.amount,h.cost_amount,h.display_amount,h.module_buttons,h.remark,h.verify_required,h.last_synced_at,h.created_at`
 
 var amountNumber = regexp.MustCompile(`\d+(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?`)
 
 type hostRecord struct {
 	ID             int64           `json:"id"`
-	JdidcHostID    int64           `json:"jdidc_host_id"`
+	IdcsmartHostID    int64           `json:"idcsmart_host_id"`
 	CustomerID     *int64          `json:"customer_id"`
 	CustomerName   string          `json:"customer_name"`
 	Domain         string          `json:"domain"`
@@ -54,7 +54,7 @@ func scanHost(row scanner) (hostRecord, error) {
 	var assigned, buttons string
 	var synced sql.NullTime
 	var display sql.NullFloat64
-	err := row.Scan(&h.ID, &h.JdidcHostID, &cid, &h.CustomerName, &h.Domain, &h.ProductName, &h.IP, &assigned, &h.OS, &h.Status, &h.NextDue, &h.RegDate, &h.Username, &h.Password, &h.Port, &h.BillingCycle, &h.BillingLabel, &h.Amount, &h.CostAmount, &display, &buttons, &h.Remark, &h.VerifyRequired, &synced, &h.CreatedAt)
+	err := row.Scan(&h.ID, &h.IdcsmartHostID, &cid, &h.CustomerName, &h.Domain, &h.ProductName, &h.IP, &assigned, &h.OS, &h.Status, &h.NextDue, &h.RegDate, &h.Username, &h.Password, &h.Port, &h.BillingCycle, &h.BillingLabel, &h.Amount, &h.CostAmount, &display, &buttons, &h.Remark, &h.VerifyRequired, &synced, &h.CreatedAt)
 	if err != nil {
 		return h, err
 	}
@@ -121,7 +121,7 @@ func (s *Server) listHosts(w http.ResponseWriter, r *http.Request, customerID in
 
 func (s *Server) createHost(w http.ResponseWriter, r *http.Request) {
 	var in struct {
-		JdidcHostID    int64    `json:"jdidc_host_id"`
+		IdcsmartHostID    int64    `json:"idcsmart_host_id"`
 		CustomerID     *int64   `json:"customer_id"`
 		DisplayAmount  *float64 `json:"display_amount"`
 		Remark         string   `json:"remark"`
@@ -130,7 +130,7 @@ func (s *Server) createHost(w http.ResponseWriter, r *http.Request) {
 	if !decode(w, r, &in) {
 		return
 	}
-	if in.JdidcHostID < 1 {
+	if in.IdcsmartHostID < 1 {
 		fail(w, 400, "上游主机 ID 不正确")
 		return
 	}
@@ -142,13 +142,13 @@ func (s *Server) createHost(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, "客户展示价格不能为负数")
 		return
 	}
-	live, err := s.upstream.GetHost(r.Context(), in.JdidcHostID)
+	live, err := s.upstream.GetHost(r.Context(), in.IdcsmartHostID)
 	if err != nil {
 		fail(w, 502, err.Error())
 		return
 	}
 	if live.ID == 0 {
-		live.ID = in.JdidcHostID
+		live.ID = in.IdcsmartHostID
 	}
 	var id int64
 	assigned, _ := json.Marshal(live.AssignedIPs)
@@ -157,7 +157,7 @@ func (s *Server) createHost(w http.ResponseWriter, r *http.Request) {
 		buttons = []byte("[]")
 	}
 	cost := parseAmount(live.Amount)
-	err = s.db.QueryRowContext(r.Context(), `INSERT INTO hosts(jdidc_host_id,customer_id,domain,product_name,ip,assigned_ips,os,status,next_due,reg_date,username,password,port,billing_cycle,billing_cycle_label,amount,cost_amount,display_amount,module_buttons,remark,verify_required,last_synced_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,CURRENT_TIMESTAMP) RETURNING id`, in.JdidcHostID, in.CustomerID, live.Domain, live.ProductName, live.IP, string(assigned), live.OS, live.Status, live.NextDue, live.RegDate, live.Username, live.Password, live.Port, live.BillingCycle, live.BillingCycle, live.Amount, cost, in.DisplayAmount, string(buttons), strings.TrimSpace(in.Remark), in.VerifyRequired).Scan(&id)
+	err = s.db.QueryRowContext(r.Context(), `INSERT INTO hosts(idcsmart_host_id,customer_id,domain,product_name,ip,assigned_ips,os,status,next_due,reg_date,username,password,port,billing_cycle,billing_cycle_label,amount,cost_amount,display_amount,module_buttons,remark,verify_required,last_synced_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,CURRENT_TIMESTAMP) RETURNING id`, in.IdcsmartHostID, in.CustomerID, live.Domain, live.ProductName, live.IP, string(assigned), live.OS, live.Status, live.NextDue, live.RegDate, live.Username, live.Password, live.Port, live.BillingCycle, live.BillingCycle, live.Amount, cost, in.DisplayAmount, string(buttons), strings.TrimSpace(in.Remark), in.VerifyRequired).Scan(&id)
 	if err != nil {
 		if strings.Contains(err.Error(), "unique") {
 			fail(w, 409, "该上游主机已录入")
@@ -169,7 +169,7 @@ func (s *Server) createHost(w http.ResponseWriter, r *http.Request) {
 	if in.VerifyRequired && in.CustomerID != nil {
 		s.requireVerifyForUser(r.Context(), *in.CustomerID)
 	}
-	s.logOperation(r, "host.create", map[string]any{"host_id": id, "jdidc_host_id": in.JdidcHostID, "customer_id": in.CustomerID, "verify_required": in.VerifyRequired})
+	s.logOperation(r, "host.create", map[string]any{"host_id": id, "idcsmart_host_id": in.IdcsmartHostID, "customer_id": in.CustomerID, "verify_required": in.VerifyRequired})
 	reply(w, 201, map[string]any{"id": id})
 }
 
@@ -330,13 +330,13 @@ func (s *Server) getPowerStatus(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	v, err := s.upstream.GetStatus(r.Context(), h.JdidcHostID)
+	v, err := s.upstream.GetStatus(r.Context(), h.IdcsmartHostID)
 	if err != nil {
-		s.logSync(r.Context(), h.JdidcHostID, "status", err.Error(), 500)
+		s.logSync(r.Context(), h.IdcsmartHostID, "status", err.Error(), 500)
 		fail(w, 502, "查询电源状态失败: "+err.Error())
 		return
 	}
-	s.logSync(r.Context(), h.JdidcHostID, "status", v.Status, 200)
+	s.logSync(r.Context(), h.IdcsmartHostID, "status", v.Status, 200)
 	reply(w, 200, v)
 }
 func (s *Server) getSystems(w http.ResponseWriter, r *http.Request) {
@@ -344,9 +344,9 @@ func (s *Server) getSystems(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	v, err := s.upstream.GetReinstallOS(r.Context(), h.JdidcHostID)
+	v, err := s.upstream.GetReinstallOS(r.Context(), h.IdcsmartHostID)
 	if err != nil {
-		s.logSync(r.Context(), h.JdidcHostID, "systems", err.Error(), 500)
+		s.logSync(r.Context(), h.IdcsmartHostID, "systems", err.Error(), 500)
 		fail(w, 502, "获取重装系统列表失败: "+err.Error())
 		return
 	}
@@ -400,14 +400,14 @@ func (s *Server) execAction(w http.ResponseWriter, r *http.Request) {
 		}
 		params["system"] = in.System
 	}
-	msg, err := s.upstream.ExecProvision(r.Context(), h.JdidcHostID, in.Action, params)
+	msg, err := s.upstream.ExecProvision(r.Context(), h.IdcsmartHostID, in.Action, params)
 	status := 200
 	if err != nil {
 		status = 500
 		msg = err.Error()
 	}
 	raw, _ := json.Marshal(params)
-	s.db.ExecContext(r.Context(), `INSERT INTO sync_logs(jdidc_host_id,action,params,result,status) VALUES($1,$2,$3,$4,$5)`, h.JdidcHostID, in.Action, string(raw), msg, status)
+	s.db.ExecContext(r.Context(), `INSERT INTO sync_logs(idcsmart_host_id,action,params,result,status) VALUES($1,$2,$3,$4,$5)`, h.IdcsmartHostID, in.Action, string(raw), msg, status)
 	if err != nil {
 		fail(w, 502, msg)
 		return
@@ -451,9 +451,9 @@ func (s *Server) validCustomer(r *http.Request, id *int64) bool {
 }
 
 func (s *Server) syncHost(ctx context.Context, h hostRecord) error {
-	live, err := s.upstream.GetHost(ctx, h.JdidcHostID)
+	live, err := s.upstream.GetHost(ctx, h.IdcsmartHostID)
 	if err != nil {
-		s.logSync(ctx, h.JdidcHostID, "refresh", err.Error(), 500)
+		s.logSync(ctx, h.IdcsmartHostID, "refresh", err.Error(), 500)
 		return err
 	}
 	assigned, _ := json.Marshal(live.AssignedIPs)
@@ -466,11 +466,11 @@ func (s *Server) syncHost(ctx context.Context, h hostRecord) error {
 	if err != nil {
 		return err
 	}
-	s.logSync(ctx, h.JdidcHostID, "refresh", "ok", 200)
+	s.logSync(ctx, h.IdcsmartHostID, "refresh", "ok", 200)
 	return nil
 }
 func (s *Server) logSync(ctx context.Context, hostID int64, action, result string, status int) {
-	if _, err := s.db.ExecContext(ctx, `INSERT INTO sync_logs(jdidc_host_id,action,result,status) VALUES($1,$2,$3,$4)`, hostID, action, result, status); err != nil {
+	if _, err := s.db.ExecContext(ctx, `INSERT INTO sync_logs(idcsmart_host_id,action,result,status) VALUES($1,$2,$3,$4)`, hostID, action, result, status); err != nil {
 		log.Printf("sync log: %v", err)
 	}
 }

@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-var BaseURL = "http://sm.jdidc.cn"
+var BaseURL = "http://sm.idcsmart.cn"
 
 const (
 	userAgent   = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"

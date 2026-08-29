@@ -1,4 +1,4 @@
-package jdidc
+package idcsmart
 
 import (
 	"bytes"

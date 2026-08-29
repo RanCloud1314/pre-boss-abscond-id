@@ -49,7 +49,7 @@ func Default() (Config, error) {
 		AdminPath:       "admin",
 		JWTSecret:       secret,
 		Database:        Database{Driver: "sqlite", DSN: "data/miniidc.db"},
-		UpstreamBaseURL: "https://cloud.jdidc.cn",
+		UpstreamBaseURL: "https://www.idcsmart.com",
 	}, nil
 }
 
@@ -128,7 +128,7 @@ func Load(path string) (Config, error) {
 		cfg.Database.DSN = "data/miniidc.db"
 	}
 	if cfg.UpstreamBaseURL == "" {
-		cfg.UpstreamBaseURL = "https://cloud.jdidc.cn"
+		cfg.UpstreamBaseURL = "https://www.idcsmart.com"
 	}
 	if strings.EqualFold(cfg.Env, "production") && (cfg.JWTSecret == "" || cfg.JWTSecret == DefaultSecret) {
 		return Config{}, errors.New("生产环境必须在 miniidc.yaml 中填写 jwt_secret")
@@ -157,7 +157,7 @@ func WriteDefault(path string) error {
 			return err
 		}
 	}
-	content := fmt.Sprintf("env: development\naddr: \":8080\"\nadmin_path: \"admin\"\njwt_secret: \"%s\"\ndatabase:\n  driver: sqlite\n  dsn: \"data/miniidc.db\"\nupstream:\n  base_url: \"https://cloud.jdidc.cn\"\n  account: \"\"\n  secret: \"\"\n  insecure_tls: false\n", cfg.JWTSecret)
+	content := fmt.Sprintf("env: development\naddr: \":8080\"\nadmin_path: \"admin\"\njwt_secret: \"%s\"\ndatabase:\n  driver: sqlite\n  dsn: \"data/miniidc.db\"\nupstream:\n  base_url: \"https://www.idcsmart.com\"\n  account: \"\"\n  secret: \"\"\n  insecure_tls: false\n", cfg.JWTSecret)
 	return os.WriteFile(path, []byte(content), 0600)
 }
 

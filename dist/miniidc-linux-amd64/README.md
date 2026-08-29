@@ -1,6 +1,6 @@
 # MiniIDC
 
-对接 jdidc 的轻量 IDC 管理系统。单个 Go 进程提供 API 和内嵌前端，默认使用 SQLite，仍支持 PostgreSQL。
+对接 idcsmart 的轻量 IDC 管理系统。单个 Go 进程提供 API 和内嵌前端，默认使用 SQLite，仍支持 PostgreSQL。
 
 ## 启动
 
@@ -19,7 +19,7 @@
  - admin_path: admin
 - database.driver: sqlite
 - database.dsn: data/miniidc.db
-- upstream.base_url: https://cloud.jdidc.cn
+- upstream.base_url: https://www.idcsmart.com
 - jwt_secret: 自动随机生成
 
 生产环境把 env 改成 production 时，jwt_secret 必须显式填写为非默认值，否则程序拒绝启动。
@@ -53,7 +53,7 @@ admin_path 可改成自定义后台入口，例如 secure-admin，后台页面�
 
 ## 功能
 
-- 管理端录入 jdidc 主机 ID 后从 /host/header 同步主机快照。
+- 管理端录入 idcsmart 主机 ID 后从 /host/header 同步主机快照。
 - 电源状态走 POST /provision/default，参数 func=status、is_api=1。
 - 重装系统列表来自 /host/header 的 data.cloud_os。
 - 管理员可维护每台主机客户展示价；后台总览显示客户收入、上游成本、预计利润和利润率。

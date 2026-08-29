@@ -32,7 +32,7 @@ func (s *Server) verifySweep(ctx context.Context) {
 	if !vc.Enabled {
 		return
 	}
-	rows, err := s.db.QueryContext(ctx, `SELECT h.id,h.jdidc_host_id,h.status,u.id,u.verify_status,u.certify_id,u.certify_deadline FROM hosts h JOIN users u ON u.id=h.customer_id WHERE h.verify_required=1 AND u.verify_status!=1`)
+	rows, err := s.db.QueryContext(ctx, `SELECT h.id,h.idcsmart_host_id,h.status,u.id,u.verify_status,u.certify_id,u.certify_deadline FROM hosts h JOIN users u ON u.id=h.customer_id WHERE h.verify_required=1 AND u.verify_status!=1`)
 	if err != nil {
 		logf("sweep query: %v", err)
 		return
@@ -74,7 +74,7 @@ func (s *Server) verifySweep(ctx context.Context) {
 			msg = err.Error()
 			logf("force shutdown host #%d: %v", t.hostID, err)
 		}
-		s.db.ExecContext(ctx, `INSERT INTO sync_logs(jdidc_host_id,action,params,result,status) VALUES($1,$2,'{}',$3,$4)`, t.hostID, "verify_shutdown", msg, statusCode)
+		s.db.ExecContext(ctx, `INSERT INTO sync_logs(idcsmart_host_id,action,params,result,status) VALUES($1,$2,'{}',$3,$4)`, t.hostID, "verify_shutdown", msg, statusCode)
 		if err == nil {
 			s.db.ExecContext(ctx, `UPDATE hosts SET status='off',updated_at=CURRENT_TIMESTAMP WHERE id=$1`, t.id)
 		}

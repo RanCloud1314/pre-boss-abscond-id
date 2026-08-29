@@ -12,12 +12,12 @@ import (
 	"strings"
 
 	"miniidc/internal/alipayverify"
-	"miniidc/internal/jdidc"
+	"miniidc/internal/idcsmart"
 )
 
 type Server struct {
 	db        *sql.DB
-	upstream  *jdidc.Client
+	upstream  *idcsmart.Client
 	verify    *alipayverify.Client
 	jwtSecret []byte
 	adminPath string
@@ -27,7 +27,7 @@ type Server struct {
 
 const uploadDir = "data/uploads"
 
-func New(db *sql.DB, upstream *jdidc.Client, jwtSecret, adminPath string, web http.FileSystem) *Server {
+func New(db *sql.DB, upstream *idcsmart.Client, jwtSecret, adminPath string, web http.FileSystem) *Server {
 	adminPath = strings.Trim(adminPath, "/")
 	if adminPath == "" {
 		adminPath = "admin"
