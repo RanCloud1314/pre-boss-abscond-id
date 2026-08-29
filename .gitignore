@@ -11,3 +11,4 @@ uploads/
 dist/*.tar.gz
 dist/*.tar
 dist/miniidc-linux-amd64.tar.gz
+dist/release/
